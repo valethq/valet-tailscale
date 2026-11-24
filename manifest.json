@@ -3,7 +3,7 @@
   "id": "valet-tailscale",
   "name": "Tailscale Serve",
   "version": "0.1.0",
-  "description": "Serves a local port over tailscale serve or funnel. Defaults to the valet-ui port.",
+  "description": "Serves a local port over tailscale serve or funnel.",
   "valet": "^0.1.0",
   "main": "./src/index.ts",
   "provides": ["settings@2"],
@@ -49,7 +49,7 @@
               {
                 "id": "target",
                 "label": "Target",
-                "summary": "Port, host:port, URL or unix:/path.sock. Blank serves the valet-ui address.",
+                "summary": "Port, host:port, URL or unix:/path.sock. Nothing is served until this is set.",
                 "input": {
                   "type": "string"
                 }

@@ -5,11 +5,10 @@ import { registerSettings } from "./settings";
 
 export default definePlugin<TailscaleConfig>({
   async activate(ctx: PluginContext<TailscaleConfig>) {
-    const home = ctx.paths.valetHome;
-    const controller = createController(ctx.log, resolve(ctx.config, home));
+    const controller = createController(ctx.log, resolve(ctx.config));
     await controller.start();
     ctx.onDispose(() => controller.stop());
-    ctx.onConfigChange((next) => controller.apply(resolve(next, home)));
+    ctx.onConfigChange((next) => controller.apply(resolve(next)));
     registerSettings(ctx, controller);
   },
 });

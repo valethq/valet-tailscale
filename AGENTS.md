@@ -1,6 +1,6 @@
 # valet-tailscale
 
-Serves a local port over `tailscale serve` or `tailscale funnel`. Defaults to the valet-ui port.
+Serves a local port over `tailscale serve` or `tailscale funnel`.
 
 Rules for this repo. The contract lives in `../valet-core`.
 

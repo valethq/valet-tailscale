@@ -79,9 +79,10 @@ describe("settings are config", () => {
     expect(props.command).toMatchObject({ label: "CLI command", input: { default: "tailscale" } });
   });
 
-  test("resolve falls back to the same defaults the manifest declares", () => {
-    const home = dir();
-    const r = resolve({}, home);
+  test("resolve falls back to the same defaults the manifest declares, and target has none", () => {
+    const r = resolve({});
+    expect(props.target?.input).not.toHaveProperty("default");
+    expect(r.target).toBeUndefined();
     expect(r.mode).toBe(props.mode?.input.default as "serve");
     expect(r.httpsPort).toBe(props.httpsPort?.input.default as number);
     expect(r.command).toEqual([(props.command?.input.default as string) ?? "tailscale"]);
@@ -89,6 +90,15 @@ describe("settings are config", () => {
 });
 
 describe("status subsection", () => {
+  test("without a target the panel says nothing is served", async () => {
+    const { controller } = fakeController({ ...SERVE_443, target: undefined });
+    const { items } = install({ controller });
+    expect(await items()).toEqual([
+      { type: "note", text: "No target is set, so nothing is being served.", tone: "warning" },
+      { type: "action", text: "Refresh", action: "refresh" },
+    ]);
+  });
+
   test("a runtime subsection: live status and a refresh action", async () => {
     const { controller } = fakeController(SERVE_443);
     const { panel, status } = install({ controller });

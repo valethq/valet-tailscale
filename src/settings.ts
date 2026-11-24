@@ -4,6 +4,11 @@ import type { Controller } from "./controller";
 import { errorText, tailnetName } from "./tailscale";
 
 async function viewOf(r: Resolved): Promise<Display[]> {
+  if (r.target === undefined)
+    return [
+      { type: "note", text: "No target is set, so nothing is being served.", tone: "warning" },
+      { type: "action", text: "Refresh", action: "refresh" },
+    ];
   const funnel = r.mode === "funnel";
   const blocks: Display[] = [
     {

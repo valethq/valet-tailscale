@@ -17,11 +17,13 @@ export function createController(log: Log, initial: Resolved): Controller {
   let current = initial;
 
   const up = async (r: Resolved): Promise<void> => {
-    await run(r.command, upArgs(r));
+    if (r.target === undefined) return log.info("tailscale has no target set, serving nothing");
+    await run(r.command, upArgs(r, r.target));
     log.info(`tailscale ${r.mode} up`, { httpsPort: r.httpsPort, target: r.target });
   };
 
   const down = async (r: Resolved): Promise<void> => {
+    if (r.target === undefined) return;
     try {
       await run(r.command, downArgs(r));
       log.info(`tailscale ${r.mode} down`, { httpsPort: r.httpsPort });

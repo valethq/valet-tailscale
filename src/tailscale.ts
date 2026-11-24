@@ -1,11 +1,11 @@
 import type { Resolved } from "./config";
 
-export const upArgs = (r: Resolved): string[] => [
+export const upArgs = (r: Resolved, target: string): string[] => [
   r.mode,
   "--bg",
   "--yes",
   `--https=${r.httpsPort}`,
-  r.target,
+  target,
 ];
 export const downArgs = (r: Resolved): string[] => [r.mode, `--https=${r.httpsPort}`, "off"];
 

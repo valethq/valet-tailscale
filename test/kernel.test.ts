@@ -39,8 +39,7 @@ beforeAll(async () => {
       server: { port },
       pluginPaths: [join(home, "plugins")],
       plugins: {
-        "valet-ui": { config: { port: 9999 } },
-        "valet-tailscale": { config: { command: stub } },
+        "valet-tailscale": { config: { command: stub, target: "9999" } },
       },
     }),
   );
@@ -62,7 +61,7 @@ afterAll(async () => {
   await proc?.exited;
 });
 
-test("serves the valet-ui port from config, then tears it down on shutdown", async () => {
+test("serves the configured target, then tears it down on shutdown", async () => {
   const end = Date.now() + 5_000;
   for (;;) {
     if (readFileSync(tsLog, "utf8").includes("serve")) break;

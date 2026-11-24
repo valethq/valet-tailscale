@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PluginContext } from "@valethq/sdk";
@@ -28,9 +28,8 @@ afterEach(() => {});
 const calls = () => readFileSync(log, "utf8").trim().split("\n");
 
 test("a failed apply restores the previous serve and keeps it as current", async () => {
-  const home = mkdtempSync(join(tmpdir(), "valet-tailscale-home-"));
-  const at443 = resolve({ target: "9999", command: stub }, home);
-  const at8443 = resolve({ target: "9999", command: stub, httpsPort: 8443 }, home);
+  const at443 = resolve({ target: "9999", command: stub });
+  const at8443 = resolve({ target: "9999", command: stub, httpsPort: 8443 });
   const ctl = createController(logger, at443);
 
   await ctl.start();
@@ -48,9 +47,8 @@ test("a failed apply restores the previous serve and keeps it as current", async
 });
 
 test("a successful apply tears down the old config and brings up the new one", async () => {
-  const home = mkdtempSync(join(tmpdir(), "valet-tailscale-home-"));
-  const at443 = resolve({ target: "9999", command: stub }, home);
-  const at444 = resolve({ target: "9999", command: stub, httpsPort: 444 }, home);
+  const at443 = resolve({ target: "9999", command: stub });
+  const at444 = resolve({ target: "9999", command: stub, httpsPort: 444 });
   const ctl = createController(logger, at443);
 
   await ctl.start();
@@ -62,4 +60,17 @@ test("a successful apply tears down the old config and brings up the new one", a
     "serve --https=443 off",
     "serve --bg --yes --https=444 http://127.0.0.1:9999",
   ]);
+});
+
+test("with no target nothing is run, and a later target brings serve up", async () => {
+  const idle = resolve({ command: stub });
+  const ctl = createController(logger, idle);
+
+  await ctl.start();
+  expect(existsSync(log)).toBe(false);
+
+  await ctl.apply(resolve({ command: stub, target: "9999" }));
+  await ctl.apply(idle);
+  await ctl.stop();
+  expect(calls()).toEqual(["serve --bg --yes --https=443 http://127.0.0.1:9999", "serve --https=443 off"]);
 });
